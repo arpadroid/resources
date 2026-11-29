@@ -2,6 +2,8 @@
  * @typedef {import("./listFilter.types").ListFilterConfigType} ListFilterConfigType
  * @typedef {import("./listFilter.types").ListFilterOptionType} ListFilterOptionType
  * @typedef {import("./listFilter.types").ListFilterOptionsType} ListFilterOptionsType
+ * @typedef {import("@arpadroid/services").Router} Router
+ * @typedef {import("./listResource").default} ListResource
  */
 import { getService } from '@arpadroid/context';
 import { observerMixin, mergeObjects, arrayEmpty, getURLParam } from '@arpadroid/tools';
@@ -17,8 +19,10 @@ class ListFilter {
      * The list filter constructor is awesome.
      * @param {string} id
      * @param {ListFilterConfigType} config
+     * @param {ListResource} resource
      */
-    constructor(id, config) {
+    constructor(id, config, resource) {
+        this.resource = resource;
         this.signal = dummySignal;
         this.on = dummyListener;
         observerMixin(this);
@@ -40,7 +44,7 @@ class ListFilter {
 
     _initializeProperties() {
         this.key = this._config?.alias || this._id;
-        this._isActive = false;
+        this._isActive = undefined;
     }
 
     /**
@@ -150,8 +154,9 @@ class ListFilter {
         const savedValue = this.getSavedValue();
         /**
          * @todo Implement checking is pop state without Context dependency.
-         */ // @ts-ignore
-        const isPopState = Boolean(getService('router')?.isPopState());
+         */
+        const router = /** @type {Router} */ (getService('router'));
+        const isPopState = Boolean(router?.isPopState());
 
         if (isURLFilter && typeof this.urlValue !== 'undefined') {
             value = this.urlValue;
@@ -173,6 +178,9 @@ class ListFilter {
      * @returns {boolean}
      */
     isActive() {
+        if (typeof this._isActive === 'undefined') {
+            this.setIsActive();
+        }
         return Boolean(this._isActive);
     }
 
@@ -251,10 +259,6 @@ class ListFilter {
         return this._config.isRequestFilter;
     }
 
-    getPreProcessor() {
-        return this._config.preProcessor;
-    }
-
     getAlias() {
         return this._config.alias;
     }
@@ -281,6 +285,13 @@ class ListFilter {
      */
     getOptions() {
         return this._options;
+    }
+
+    /**
+     * @param {string} value
+     */
+    update(value) {
+        this.resource.updateFilters({ [this.getId()]: value });
     }
 }
 export default ListFilter;

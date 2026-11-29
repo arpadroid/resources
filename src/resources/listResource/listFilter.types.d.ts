@@ -1,4 +1,5 @@
 import type ListFilter from './listFilter';
+import ListResource, { ListResourceItemType } from './listResource';
 
 export type ListFilterOptionType = {
     value: unknown;
@@ -9,7 +10,9 @@ export type ListFilterOptionType = {
 export type ListFilterOptionsType = ListFilterOptionType[];
 
 export interface ListFilterConfigType {
+    filter?: (item: ListResourceItemType, value: unknown) => boolean;
     alias?: string;
+    resource?: ListResource;
     allowClear?: boolean;
     defaultValue?: unknown;
     queryName?: string;
@@ -18,7 +21,6 @@ export interface ListFilterConfigType {
     isRequestFilter?: boolean;
     urlParamName?: string;
     hasLocalStorage?: boolean;
-    preProcessor?: (value: unknown) => unknown;
     canClear?: boolean;
     callback?: (value: unknown, key?: string, filter?: ListFilter) => void;
     preProcessQueryParam?: (value: unknown) => void;

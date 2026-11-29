@@ -173,8 +173,9 @@ class ListResource extends Resource {
      */
     getTotalPages(payload = this._payload) {
         if (this.isStatic()) {
-            const query = this.searchFilter?.getValue();
-            const length = Number((query && this.staticQueryCount) || this.items?.length);
+            const length = Number(
+                (this.hasActiveStaticFilters() && this.staticQueryCount) || this.items?.length
+            );
             return Math.ceil(length / this.getPerPage());
         }
         return payload?.totalPages ?? this._config?.totalPages;
@@ -385,7 +386,7 @@ class ListResource extends Resource {
     }
 
     getTotalItems(payload = this._payload) {
-        if (this.isStatic() && this.searchFilter?.getValue() && this.staticQueryCount) {
+        if (this.isStatic() && this.hasActiveStaticFilters() && this.staticQueryCount) {
             return this.staticQueryCount;
         }
         return payload?.resultCount ?? this.items?.length ?? 0;
@@ -437,19 +438,35 @@ class ListResource extends Resource {
         this._payload.output = [];
         const searchFields = this._config?.searchFields;
         const query = /** @type {string}*/ (this.searchFilter?.getValue() || '');
-        /** @type {ListResourceItemType[] | any} */
-        let items = searchObjectArray(this.items, query, searchFields);
+
+        let items = [...(this.items || [])];
+        this.getStaticFilters()?.forEach(filter => {
+            const fn = filter._config.filter;
+            if (typeof fn !== 'function') return;
+            items = items.filter(item => fn(item, filter.value));
+        });
+
+        /** @type {ListResourceItemType[]} */
+        items = searchObjectArray(items, query, searchFields);
         if (query?.length && !items.length) {
             this._payload.output.push({ code: 'no-results' });
-            items = this.items;
+
+            items = /** @type {ListResourceItemType[]} */ (this.items);
         }
         this.staticQueryCount = items.length;
         const sortBy = this.sortFilter?.getValue();
         const sortDir = this.sortDirFilter?.getValue();
+
         items = sortObjectArrayByKey(items, String(sortBy), String(sortDir));
-        items = paginateArray(items, this.getPerPage(), this.getCurrentPage());
+        items = /** @type {ListResourceItemType[]} */ (
+            paginateArray(items, this.getPerPage(), this.getCurrentPage())
+        );
         this.staticItems = items;
         return items;
+    }
+
+    getStaticFilters() {
+        return this.getFilters()?.filter(filter => typeof filter._config.filter === 'function') || [];
     }
 
     ////////////////////////////////
@@ -467,7 +484,7 @@ class ListResource extends Resource {
     async refresh(refreshFilters = true) {
         const currentURL = window.location.pathname + window.location.search;
         const filtersURL = this.getFiltersURL(false);
-        if (refreshFilters && currentURL !== filtersURL) {            
+        if (refreshFilters && currentURL !== filtersURL) {
             await this.router?.go(filtersURL);
         } else {
             return this.fetch() ?? this.request;
@@ -509,6 +526,7 @@ class ListResource extends Resource {
     async setItems(items, sendUpdate = false) {
         this.items = items.map(item => this.preProcessItem(item));
         if (this.isStatic()) {
+            await new Promise(resolve => setTimeout(resolve, 0));
             await this.fetch();
             return;
         }
@@ -948,6 +966,12 @@ class ListResource extends Resource {
         return false;
     }
 
+    hasActiveStaticFilters() {
+        return [this.searchFilter, ...this.getStaticFilters()]?.some(filter => {
+            return filter?.isActive?.();
+        });
+    }
+
     canClearFilters() {
         if (!this.filters) return false;
         for (const [, filter] of Object.entries(this.filters)) {
@@ -976,7 +1000,7 @@ class ListResource extends Resource {
      * @returns {ListFilter}
      */
     addFilter(id, options) {
-        const filter = new ListFilter(id, options);
+        const filter = new ListFilter(id, options, this);
         if (!this.filters) this.filters = {};
         typeof filter.key === 'string' && (this.filters[filter.key] = filter);
         return filter;
@@ -986,12 +1010,43 @@ class ListResource extends Resource {
      * Sets a filter value.
      * @param {string} name
      * @param {any} value
-     * @returns {this}
+     * @returns {ListFilter | undefined}
      */
     setFilter(name, value = undefined) {
-        const filter = this.filters?.[name];
+        const filter = this.getFilter(name);
         filter?.setValue(value);
-        return this;
+        return filter;
+    }
+
+    /**
+     * Updates a filter value.
+     * @param {Record<string, string>} filters
+     */
+    updateFilters(filters) {
+        let hasURLFilter = false;
+        let hasRequestFilter = false;
+        for (const [name, value] of Object.entries(filters)) {
+            const filter = this.setFilter(name, value);
+            if (filter?.isURLFilter()) {
+                hasURLFilter = true;
+            }
+            if (filter?.isRequestFilter()) {
+                hasRequestFilter = true;
+            }
+        }
+        if (hasURLFilter || (hasRequestFilter && this.getCurrentPage() > 1)) {
+            if (!filters.page) {
+                this.setCurrentPage(1);
+            }
+            const url = this.getFiltersURL();
+            if (this.router) {
+                this.router?.go(url);
+            } else {
+                window.location.href = url;
+            }
+        } else {
+            this.fetch();
+        }
     }
 
     /**
