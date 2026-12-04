@@ -288,7 +288,7 @@ class ListFilter {
     }
 
     /**
-     * @param {string} value
+     * @param {unknown} value
      */
     update(value) {
         this.resource.updateFilters({ [this.getId()]: value });

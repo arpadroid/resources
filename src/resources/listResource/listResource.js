@@ -778,7 +778,7 @@ class ListResource extends Resource {
 
     // #endregion
 
-    // #region FILTERS API.
+    // #region Filter API.
 
     _setupFilters() {
         this.paginate();
@@ -867,6 +867,10 @@ class ListResource extends Resource {
                 this.hasActiveFilter = true;
             }
         });
+    }
+
+    hasActiveFilters() {
+        return this.getFilters()?.some(f => f.isActive());
     }
 
     /**
@@ -1020,7 +1024,7 @@ class ListResource extends Resource {
 
     /**
      * Updates a filter value.
-     * @param {Record<string, string>} filters
+     * @param {Record<string, unknown>} filters
      */
     updateFilters(filters) {
         let hasURLFilter = false;
@@ -1179,7 +1183,7 @@ class ListResource extends Resource {
 
     initializeSelectedItems() {
         this.selectedItems = this.getSelectedItems();
-        this.selectedItemsById = {};
+        this.selectedItemsById = this.selectedItemsById || {};
         this.selectedItems?.map(item => {
             return this.selectedItemsById?.[String(this.getItemId(item))] || item;
         });
@@ -1277,7 +1281,8 @@ class ListResource extends Resource {
 
     isSelected(item = {}) {
         const itemID = String(this.getItemId(item));
-        return Boolean(itemID && this.selectedItemsById?.[itemID]);
+        const rv = Boolean(itemID && this.selectedItemsById?.[itemID]);
+        return rv;
     }
 
     /**
@@ -1339,7 +1344,7 @@ class ListResource extends Resource {
      * @param {ListResourceItemType[]} items
      * @returns {this}
      */
-    setSelections(selected, callOnChange = true, items = this._getItems() || []) {
+    setSelections(selected, callOnChange = true, items = this.items || []) {
         if (selected) {
             items.map(item => this.selectItem(item, undefined, false));
         } else {
@@ -1393,18 +1398,6 @@ class ListResource extends Resource {
         this.selectedItemsById = {};
         this.signal('selection_change', this.selectedItems.length);
         return this;
-    }
-
-    filterBySelections() {
-        const selected = this.getSelectedItems();
-        const payload = {
-            results: selected,
-            resultCount: selected.length,
-            totalPages: 1,
-            currentPage: 1
-        };
-        this._initializePayload(payload, undefined, false);
-        this.update(payload);
     }
 
     destroy() {
