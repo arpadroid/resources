@@ -37,12 +37,12 @@
     },
     "homepage": "https://github.com/arpadroid/resources#readme",
     "peerDependencies": {
-        "@arpadroid/tools": "file:../tools",
         "@arpadroid/context": "file:../context",
         "@arpadroid/module": "file:../module",
-        "@arpadroid/services": "file:../services"
+        "@arpadroid/services": "file:../services",
+        "@arpadroid/tools": "file:../tools"
     },
     "devDependencies": {
-        "@babel/preset-env": "^8.0.2"
+        "@babel/preset-env": "^8.1.5"
     }
 }
