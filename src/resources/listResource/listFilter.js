@@ -215,8 +215,7 @@ class ListFilter {
      * @param {boolean} sendSignal
      */
     resetValue(sendSignal = true) {
-        this.value = this._config.defaultValue ?? null;
-        this.setValue(this.value, sendSignal);
+        this.setValue(this._config.defaultValue ?? null, sendSignal);
     }
 
     hasChanged() {
