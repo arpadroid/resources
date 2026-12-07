@@ -4,6 +4,7 @@
  * @typedef {import('./listResource.types').ListResourceConfigType} ListResourceConfigType
  * @typedef {import('./listResource.types').ListResourceItemType} ListResourceItemType
  * @typedef {import('./listResource.types').ListResourceItemNodeType} ListResourceItemNodeType
+ * @typedef {import('./listResource.types').ListComponentType} ListComponentType
  */
 import {
     editURL,
@@ -105,6 +106,18 @@ class ListResource extends Resource {
      */
     getComponent() {
         return this._config?.listComponent;
+    }
+
+    /**
+     * Assigns a list component and updates existing item references.
+     * @param {ListComponentType} component
+     * @returns {ListResource}
+     */
+    setComponent(component) {
+        this._config.listComponent = component;
+        this.list = component;
+        this.items?.forEach(item => (item.list = component));
+        return this;
     }
 
     /**
@@ -456,8 +469,9 @@ class ListResource extends Resource {
         this.staticQueryCount = items.length;
         const sortBy = this.sortFilter?.getValue();
         const sortDir = this.sortDirFilter?.getValue();
-
-        items = sortObjectArrayByKey(items, String(sortBy), String(sortDir));
+        if (sortBy && sortDir) {
+            items = sortObjectArrayByKey(items, String(sortBy), String(sortDir));
+        }
         items = /** @type {ListResourceItemType[]} */ (
             paginateArray(items, this.getPerPage(), this.getCurrentPage())
         );
