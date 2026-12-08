@@ -88,7 +88,7 @@ class ListFilter {
         this.setIsActive();
         if (currentValue !== this.value) {
             this.setValue(this.value, false);
-            this.signal('value', this.value, this);
+            this.signal('change', this.value, this);
         }
     }
 
@@ -118,7 +118,7 @@ class ListFilter {
                 callback(value);
             }
             /** @todo Check why the filter is receiving double signal. */
-            this.signal('value', value, this);
+            this.signal('change', value, this);
         }
         this.value = value;
         this.setIsActive();

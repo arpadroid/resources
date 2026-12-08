@@ -585,7 +585,6 @@ class ListResource extends Resource {
             this.paginate();
             const items = this._getItems();
             this.signal('items', items);
-            this.list?.controls?.reRender?.();
         }
         this.hasRegisteredItems = true;
         this.registeringItems = false;
