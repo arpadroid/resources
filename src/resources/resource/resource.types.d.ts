@@ -1,4 +1,4 @@
-export type ResourcePayloadType = Record<string, unknown> | [];
+export type ResourcePayloadType = Record<string, any>;
 
 export type ResourceConfigType = {
     id?: string;

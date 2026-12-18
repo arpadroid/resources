@@ -37,6 +37,8 @@ class Resource {
     promise;
     /** @type {Promise<ResourceResponseType> | undefined} */
     request;
+    /** @type {ResourcePayloadType} */
+    _payload = {};
     /** @type {Partial<HeadersType> | undefined} */
     requestHeaders;
     pollCount = 0;
