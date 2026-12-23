@@ -1,7 +1,7 @@
 /**
- * @typedef {import('./resource.types').ResourceConfigType} ResourceConfigType
- * @typedef {import('./resource.types').ResourceResponseType} ResourceResponseType
- * @typedef {import('./resource.types').ResourcePayloadType} ResourcePayloadType
+ * @typedef {import('./resource.types.js').ResourceConfigType} ResourceConfigType
+ * @typedef {import('./resource.types.js').ResourceResponseType} ResourceResponseType
+ * @typedef {import('./resource.types.js').ResourcePayloadType} ResourcePayloadType
  * @typedef {import('@arpadroid/services').HeadersType} HeadersType
  * @typedef {import('@arpadroid/services').APIService} APIService
  */
@@ -42,6 +42,8 @@ class Resource {
     /** @type {Partial<HeadersType> | undefined} */
     requestHeaders;
     pollCount = 0;
+    /** @type {ReturnType<typeof setTimeout> | undefined} */
+    pollTimeout;
 
     /**
      * Creates a new resource.

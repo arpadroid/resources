@@ -1,6 +1,9 @@
 /** @type {import('@arpadroid/module').BuildConfigType} */
 const config = {
     buildType: 'library',
-    buildTypes: true
+    buildTypes: true,
+    jest: {
+        environment: 'jsdom'
+    }
 };
 export default config;

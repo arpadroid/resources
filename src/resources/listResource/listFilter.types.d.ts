@@ -1,5 +1,5 @@
-import type ListFilter from './listFilter';
-import ListResource, { ListResourceItemType } from './listResource';
+import type ListFilter from './listFilter.js';
+import ListResource, { ListResourceItemType } from './listResource.js';
 
 export type ListFilterOptionType = {
     value: unknown;

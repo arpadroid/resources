@@ -1,46 +1,72 @@
 {
     "name": "@arpadroid/resources",
-    "version": "1.0.0",
-    "description": "Data management abstraction, resources and utilities",
+    "version": "0.0.1",
+    "description": "Browser resource and list data management for JavaScript and TypeScript applications",
+    "main": "./dist/arpadroid-resources.js",
     "types": "./dist/@types/types.compiled.d.ts",
     "exports": {
+        "./arpadroid.config": "./src/arpadroid.config.js",
         ".": {
             "types": "./dist/@types/types.compiled.d.ts",
             "import": "./dist/arpadroid-resources.js"
         }
     },
     "type": "module",
-    "sideEffects": false,
+    "sideEffects": true,
+    "files": [
+        "dist/arpadroid-resources.js",
+        "dist/@types/",
+        "!dist/@types/**/*.js",
+        "!dist/@types/arpadroid.config.*",
+        "!dist/@types/rollup.config.*",
+        "!dist/@types/**/*.test.d.ts",
+        "!dist/@types/**/*.test.d.ts.map",
+        "src/arpadroid.config.js",
+        "README.md",
+        "CHANGELOG.md",
+        "LICENSE"
+    ],
     "scripts": {
         "build": "arpadroid-build --minify",
         "clean": "arpadroid-clean",
+        "lint": "arpadroid-lint src",
         "test": "arpadroid-test --jest",
         "check:types": "arpadroid-check-types",
+        "prepublishOnly": "npm run build && npm run check:types && npm run lint && npm test",
         "initialize": "arpadroid-initialize"
     },
     "engines": {
-        "node": ">=16.0.0"
+        "node": ">=22.22.0",
+        "npm": ">=10.9.3"
     },
     "repository": {
         "type": "git",
         "url": "git+https://github.com/arpadroid/resources.git"
     },
     "keywords": [
+        "arpadroid",
         "javascript",
-        "application",
-        "resources"
+        "typescript",
+        "resources",
+        "data-management",
+        "pagination",
+        "filtering"
     ],
-    "author": "Andres Vaquero @arpadroid <web.andresvaquero@gmail.com>",
+    "author": "Andres Vaquero / @arpadroid",
     "license": "MIT",
+    "publishConfig": {
+        "access": "public",
+        "registry": "https://registry.npmjs.org/"
+    },
     "bugs": {
         "url": "https://github.com/arpadroid/resources/issues"
     },
     "homepage": "https://github.com/arpadroid/resources#readme",
     "peerDependencies": {
-        "@arpadroid/context": "file:../context",
+        "@arpadroid/context": "^0.0.2",
         "@arpadroid/module": "file:../module",
-        "@arpadroid/services": "file:../services",
-        "@arpadroid/tools": "file:../tools"
+        "@arpadroid/services": "^0.0.2",
+        "@arpadroid/tools": "^0.1.2"
     },
     "devDependencies": {
         "@babel/preset-env": "^8.1.5"

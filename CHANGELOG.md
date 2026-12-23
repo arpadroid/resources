@@ -1,0 +1,12 @@
+# Changelog
+
+All notable changes to `@arpadroid/resources` are documented in this file.
+
+## 0.0.1 - 2026-12-24
+
+### Added
+
+- ESM `Resource` abstraction for service-backed payload fetching, updates, validation, and polling.
+- `ListResource` support for static and remote lists, filtering, sorting, searching, pagination, selection, and item lifecycle operations.
+- `ListFilter` for request, URL, and local-storage-backed filter state.
+- Generated TypeScript declarations for the public runtime and configuration types.

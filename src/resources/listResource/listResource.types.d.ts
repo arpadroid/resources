@@ -1,6 +1,6 @@
 import type { Router } from '@arpadroid/services';
-import { ResourceConfigType } from '../resource/resource.types';
-import { ListFilterOptionsType } from './listFilter.types';
+import { ResourceConfigType } from '../resource/resource.types.js';
+import { ListFilterOptionsType } from './listFilter.types.js';
 
 export type ListResourceConfigType = Partial<ResourceConfigType> & {
     currentPage?: number;

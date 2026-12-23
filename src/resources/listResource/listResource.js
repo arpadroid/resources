@@ -1,10 +1,10 @@
 /**
- * @typedef {import('@arpadroid/services').Router} Router
- * @typedef {import('./listFilter.types').ListFilterConfigType} ListFilterConfigType
- * @typedef {import('./listResource.types').ListResourceConfigType} ListResourceConfigType
- * @typedef {import('./listResource.types').ListResourceItemType} ListResourceItemType
- * @typedef {import('./listResource.types').ListResourceItemNodeType} ListResourceItemNodeType
- * @typedef {import('./listResource.types').ListComponentType} ListComponentType
+ * @typedef {import('@arpadroid/context').RouterInterface} Router
+ * @typedef {import('./listFilter.types.js').ListFilterConfigType} ListFilterConfigType
+ * @typedef {import('./listResource.types.js').ListResourceConfigType} ListResourceConfigType
+ * @typedef {import('./listResource.types.js').ListResourceItemType} ListResourceItemType
+ * @typedef {import('./listResource.types.js').ListResourceItemNodeType} ListResourceItemNodeType
+ * @typedef {import('./listResource.types.js').ListComponentType} ListComponentType
  */
 import {
     editURL,
@@ -176,7 +176,9 @@ class ListResource extends Resource {
     }
 
     getCurrentPage() {
-        return Number(this.pageFilter?.getValue() ?? this._config?.currentPage);
+        return Number(
+            this.pageFilter?.value ?? this.pageFilter?.getValue() ?? this._config?.currentPage
+        );
     }
 
     /**
@@ -709,8 +711,10 @@ class ListResource extends Resource {
             return;
         }
         this.items?.splice(index, 1);
-        if (this.itemsById?.[this.getIdMap()]) {
-            delete this.itemsById?.[this.getIdMap()];
+        const itemId = String(item?.[this.getIdMap()] ?? this.getItemId(item));
+        if (this.itemsById?.[itemId]) {
+            delete this.itemsById[itemId];
+            delete this.rawItemsById?.[itemId];
             this._config?.totalItems && this._config.totalItems--;
         }
         if (sendUpdate) {
@@ -883,7 +887,7 @@ class ListResource extends Resource {
     }
 
     hasActiveFilters() {
-        return this.getFilters()?.some(f => f.isActive());
+        return this.getFilters()?.some(filter => filter.isActive());
     }
 
     /**
@@ -1059,7 +1063,7 @@ class ListResource extends Resource {
             if (this.router) {
                 this.router?.go(url);
             } else {
-                window.location.href = url;
+                window.location.assign(url);
             }
         } else {
             this.fetch();
@@ -1138,7 +1142,7 @@ class ListResource extends Resource {
     /**
      * Goes to a specified page.
      * @param {number} page
-     * @returns {Promise<Record<string, any>> | undefined}
+     * @returns {Promise<string | Record<string, any>> | undefined}
      */
     goToPage(page) {
         const url = editURL(window.location.href, { [String(this._config?.pageParam)]: page });
@@ -1247,28 +1251,24 @@ class ListResource extends Resource {
     setSelectedItems(items = []) {
         this.selectedItems = items;
         if (this.hasSelectionSave()) {
-            this.selectionKey && localStorage.setItem(this.selectionKey, JSON.stringify(items));
+            const storedItems = items.map(item => {
+                const { listResource: _listResource, list: _list, node: _node, ...storedItem } = item;
+                return storedItem;
+            });
+            this.selectionKey &&
+                localStorage.setItem(this.selectionKey, JSON.stringify(storedItems));
             this.selectionLengthKey &&
                 localStorage.setItem(this.selectionLengthKey, items?.length.toString());
         }
     }
 
     getSelectedIds() {
-        const items = this.getSelectedItems();
-        /** @type {string[]} */
-        const rv = [];
-
         /**
-         * Maps the item to its ID.
          * @param {ListResourceItemType} item
+         * @returns {string}
          */
-        const mapItem = item => {
-            /** @type {string} */
-            const id = String(item[this.getIdMap()]);
-            typeof item[id] === 'string' && rv.push(id);
-        };
-        items.map(mapItem);
-        return rv;
+        const getId = item => String(item[this.getIdMap()]);
+        return this.getSelectedItems().map(getId);
     }
 
     getSelectedCount() {
