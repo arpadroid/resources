@@ -71,6 +71,7 @@ describe('ListFilter', () => {
     });
 
     it('preserves an in-memory URL filter value until navigation updates the URL', () => {
+        window.history.replaceState({}, '', '/items?page=1');
         const filter = new ListFilter(
             'page',
             { defaultValue: 1, isURLFilter: true, isRequestFilter: true },
@@ -80,6 +81,11 @@ describe('ListFilter', () => {
         filter.setValue(2);
 
         expect(filter.getValue()).toBe(2);
+
+        window.history.replaceState({}, '', '/items?page=3');
+
+        expect(filter.getValue()).toBe('3');
+        expect(filter.getValue()).toBe('3');
     });
 
     it('resets to its default and updates its resource', () => {

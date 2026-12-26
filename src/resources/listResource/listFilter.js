@@ -158,16 +158,28 @@ class ListFilter {
         const router = /** @type {Router} */ (getService('router'));
         const isPopState = Boolean(router?.isPopState());
         const hasCurrentValue = typeof this.value !== 'undefined';
+        const hasURLValueChanged = this.urlValue !== this._lastURLValue;
+        const currentValueMatchesURL = hasCurrentValue && String(this.value) === this.urlValue;
 
-        if (isURLFilter && typeof this.urlValue !== 'undefined' && (!hasCurrentValue || isPopState)) {
+        if (
+            isURLFilter &&
+            typeof this.urlValue !== 'undefined' &&
+            (!hasCurrentValue || isPopState || (hasURLValueChanged && !currentValueMatchesURL))
+        ) {
             value = this.urlValue;
         } else if (!hasCurrentValue && !isPopState && hasLocalStorage && typeof savedValue !== 'undefined') {
             value = savedValue;
         }
         const hasNoValue = typeof value === 'undefined' || value === null;
-        if (hasNoValue || (isURLFilter && isPopState && typeof this.urlValue === 'undefined')) {
+        if (
+            hasNoValue ||
+            (isURLFilter && typeof this.urlValue === 'undefined' && (isPopState || hasURLValueChanged))
+        ) {
             value = defaultValue;
         }
+        isURLFilter &&
+            (!hasCurrentValue || currentValueMatchesURL) &&
+            (this._lastURLValue = this.urlValue);
         if (typeof preProcessValue === 'function') {
             value = preProcessValue(value, this);
         }
