@@ -153,7 +153,7 @@ describe('ListResource', () => {
 
         expect(resource.getFilterQueryParams()).toEqual({
             filterStatus: 'archived',
-            page: '1',
+            page: 1,
             perPage: 10
         });
         expect(router?.go).toHaveBeenCalledWith('/items?status=archived&page=1');
