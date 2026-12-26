@@ -170,11 +170,7 @@ describe('ListResource', () => {
             isStatic: true,
             itemsPerPage: 2
         });
-        await setStaticItems(resource, [
-            { id: 'one' },
-            { id: 'two' },
-            { id: 'three' }
-        ]);
+        await setStaticItems(resource, [{ id: 'one' }, { id: 'two' }, { id: 'three' }]);
 
         resource.nextPage();
         expect(resource.getCurrentPage()).toBe(2);
