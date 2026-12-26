@@ -1,9 +1,9 @@
 /**
- * @typedef {import('./listFilter.types.js').ListFilterConfigType} ListFilterConfigType
- * @typedef {import('./listFilter.types.js').ListFilterOptionType} ListFilterOptionType
- * @typedef {import('./listFilter.types.js').ListFilterOptionsType} ListFilterOptionsType
- * @typedef {import('@arpadroid/context').RouterInterface} Router
- * @typedef {import('./listResource.js').default} ListResource
+ * @typedef {import('./listFilter.types').ListFilterConfigType} ListFilterConfigType
+ * @typedef {import('./listFilter.types').ListFilterOptionType} ListFilterOptionType
+ * @typedef {import('./listFilter.types').ListFilterOptionsType} ListFilterOptionsType
+ * @typedef {import('@arpadroid/services').Router} Router
+ * @typedef {import('./listResource').default} ListResource
  */
 import { getService } from '@arpadroid/context';
 import { observerMixin, mergeObjects, arrayEmpty, getURLParam } from '@arpadroid/tools';
@@ -157,19 +157,15 @@ class ListFilter {
          */
         const router = /** @type {Router} */ (getService('router'));
         const isPopState = Boolean(router?.isPopState());
+        const hasCurrentValue = typeof this.value !== 'undefined';
 
-        if (isURLFilter && typeof this.urlValue !== 'undefined') {
+        if (isURLFilter && typeof this.urlValue !== 'undefined' && (!hasCurrentValue || isPopState)) {
             value = this.urlValue;
-        } else if (
-            typeof this.value === 'undefined' &&
-            !isPopState &&
-            hasLocalStorage &&
-            typeof savedValue !== 'undefined'
-        ) {
+        } else if (!hasCurrentValue && !isPopState && hasLocalStorage && typeof savedValue !== 'undefined') {
             value = savedValue;
         }
         const hasNoValue = typeof value === 'undefined' || value === null;
-        if (hasNoValue) {
+        if (hasNoValue || (isURLFilter && isPopState && typeof this.urlValue === 'undefined')) {
             value = defaultValue;
         }
         if (typeof preProcessValue === 'function') {

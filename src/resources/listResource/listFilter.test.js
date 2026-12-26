@@ -70,6 +70,18 @@ describe('ListFilter', () => {
         expect(filter.isActive()).toBe(true);
     });
 
+    it('preserves an in-memory URL filter value until navigation updates the URL', () => {
+        const filter = new ListFilter(
+            'page',
+            { defaultValue: 1, isURLFilter: true, isRequestFilter: true },
+            /** @type {any} */ ({ updateFilters: jest.fn() })
+        );
+
+        filter.setValue(2);
+
+        expect(filter.getValue()).toBe(2);
+    });
+
     it('resets to its default and updates its resource', () => {
         const resource = { updateFilters: jest.fn() };
         const filter = new ListFilter(

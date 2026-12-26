@@ -1,6 +1,6 @@
 {
     "name": "@arpadroid/resources",
-    "version": "0.0.2",
+    "version": "1.1.0",
     "description": "Browser resource and list data management for JavaScript and TypeScript applications",
     "main": "./dist/arpadroid-resources.js",
     "types": "./dist/@types/types.compiled.d.ts",
@@ -63,17 +63,18 @@
     },
     "homepage": "https://github.com/arpadroid/resources#readme",
     "peerDependencies": {
-        "@arpadroid/context": "^0.0.3",
-        "@arpadroid/services": "^0.0.2",
-        "@arpadroid/tools": "^0.1.2"
+        "@arpadroid/context": "^1.1.0",
+        "@arpadroid/services": "^1.1.0",
+        "@arpadroid/tools": "^1.1.0"
     },
     "devDependencies": {
-        "@arpadroid/context": "^0.0.3",
+        "@arpadroid/context": "^1.1.0",
         "@arpadroid/module": "file:../module",
-        "@arpadroid/services": "^0.0.2",
-        "@arpadroid/signals": "^0.0.2",
-        "@arpadroid/tools": "^0.1.2",
-        "@arpadroid/tools-iso": "^0.0.4",
+        "@arpadroid/services": "^1.1.0",
+        "@arpadroid/tools": "^1.1.0",
         "@babel/preset-env": "^8.1.5"
+    },
+    "allowScripts": {
+        "file:../../../module": true
     }
 }
