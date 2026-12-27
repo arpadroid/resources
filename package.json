@@ -29,10 +29,13 @@
     "scripts": {
         "build": "arpadroid-build --minify",
         "clean": "arpadroid-clean",
+        "clean:projects": "arpadroid-clean-projects",
+        "install:projects": "arpadroid-install-projects",
+        "update:projects": "arpadroid-update-projects",
         "lint": "arpadroid-lint src",
         "test": "arpadroid-test --jest",
         "check:types": "arpadroid-check-types",
-        "prepublishOnly": "npm run build && npm run check:types && npm run lint && npm test",
+        "prepublishOnly": "arpadroid-prepublish",
         "initialize": "arpadroid-initialize"
     },
     "engines": {
