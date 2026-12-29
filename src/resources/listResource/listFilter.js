@@ -1,9 +1,9 @@
 /**
- * @typedef {import('./listFilter.types').ListFilterConfigType} ListFilterConfigType
- * @typedef {import('./listFilter.types').ListFilterOptionType} ListFilterOptionType
- * @typedef {import('./listFilter.types').ListFilterOptionsType} ListFilterOptionsType
+ * @typedef {import('./listFilter.types.js').ListFilterConfigType} ListFilterConfigType
+ * @typedef {import('./listFilter.types.js').ListFilterOptionType} ListFilterOptionType
+ * @typedef {import('./listFilter.types.js').ListFilterOptionsType} ListFilterOptionsType
  * @typedef {import('@arpadroid/services').Router} Router
- * @typedef {import('./listResource').default} ListResource
+ * @typedef {import('./listResource.js').default} ListResource
  */
 import { getService } from '@arpadroid/context';
 import { observerMixin, mergeObjects, arrayEmpty, getURLParam } from '@arpadroid/tools';
