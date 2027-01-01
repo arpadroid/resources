@@ -8,6 +8,21 @@
 
 > Browser resource and list data management for JavaScript and TypeScript applications. The package ships one ESM entry point with generated TypeScript declarations.
 
+<details class="toc">
+<summary><strong>📑 Table Of Contents</strong></summary>
+
+- [Features](#-features)
+- [Installation](#-installation)
+- [Quick Start](#-quick-start)
+- [Subpath Exports](#-subpath-exports)
+- [Runtime API](#-runtime-api)
+- [Module Format and Types](#-module-format-and-types)
+- [Development](#-development)
+- [Contributing](#contributing)
+- [License](#-license)
+
+</details>
+
 ## ✨ Features
 
 🔄 **Resource Lifecycle** - Fetch, preprocess, update, and poll API-backed payloads<br>
